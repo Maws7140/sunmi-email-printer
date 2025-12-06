@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory
+        android:title="Print Options"
+        android:summary="Choose what to include in printed emails">
+
+        <SwitchPreferenceCompat
+            android:key="print_subject"
+            android:title="Print Subject"
+            android:summary="Include the email subject line"
+            android:defaultValue="true" />
+
+        <SwitchPreferenceCompat
+            android:key="print_sender"
+            android:title="Print Sender"
+            android:summary="Include who sent the email"
+            android:defaultValue="true" />
+
+        <SwitchPreferenceCompat
+            android:key="print_date"
+            android:title="Print Date/Time"
+            android:summary="Include when the email was received"
+            android:defaultValue="true" />
+
+        <SwitchPreferenceCompat
+            android:key="print_body"
+            android:title="Print Body"
+            android:summary="Include the email content"
+            android:defaultValue="true" />
+
+        <SeekBarPreference
+            android:key="max_body_length"
+            android:title="Maximum Body Length"
+            android:summary="Maximum characters to print from email body"
+            android:defaultValue="500"
+            app:min="100"
+            android:max="2000"
+            app:showSeekBarValue="true" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="Filters"
+        android:summary="Only print emails matching these filters (leave empty for all emails)">
+
+        <EditTextPreference
+            android:key="filter_sender"
+            android:title="Sender Filter"
+            android:summary="Only print emails from senders containing this text"
+            android:dialogTitle="Filter by Sender"
+            android:dialogMessage="Enter text that must appear in the sender's email address or name. Leave empty to print from all senders." />
+
+        <EditTextPreference
+            android:key="filter_subject"
+            android:title="Subject Filter"
+            android:summary="Only print emails with subjects containing this text"
+            android:dialogTitle="Filter by Subject"
+            android:dialogMessage="Enter text that must appear in the subject line. Leave empty to print all subjects." />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="About">
+
+        <Preference
+            android:key="about_version"
+            android:title="Version"
+            android:summary="1.0.0"
+            android:selectable="false" />
+
+        <Preference
+            android:key="about_info"
+            android:title="How It Works"
+            android:summary="This app monitors your Gmail inbox using IMAP IDLE. When a new email arrives, it's automatically sent to the Sunmi thermal printer."
+            android:selectable="false" />
+
+    </PreferenceCategory>
+
+</PreferenceScreen>

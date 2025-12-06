@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sunmi Email Printer - Web Test UI</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-tertiary: #1a1a24;
+            --bg-card: #16161f;
+            --border-color: #2a2a3a;
+            --text-primary: #f0f0f5;
+            --text-secondary: #8888a0;
+            --text-muted: #5a5a70;
+            --accent-primary: #00ff88;
+            --accent-secondary: #00cc6a;
+            --accent-glow: rgba(0, 255, 136, 0.15);
+            --danger: #ff4466;
+            --warning: #ffaa00;
+            --success: #00ff88;
+            --printer-paper: #fffef5;
+            --printer-text: #1a1a1a;
+            --printer-shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background grid */
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(var(--border-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--border-color) 1px, transparent 1px);
+            background-size: 50px 50px;
+            opacity: 0.3;
+            z-index: -1;
+        }
+
+        .bg-glow {
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 30%, var(--accent-glow) 0%, transparent 50%);
+            z-index: -1;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(5%, 5%); }
+        }
+
+        /* Header */
+        header {
+            padding: 24px 40px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            backdrop-filter: blur(10px);
+            background: rgba(10, 10, 15, 0.8);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .logo-text {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text span {
+            color: var(--accent-primary);
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 100px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-muted);
+            transition: all 0.3s;
+        }
+
+        .status-dot.connected {
+            background: var(--success);
+            box-shadow: 0 0 10px var(--success);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .status-dot.error {
+            background: var(--danger);
+            box-shadow: 0 0 10px var(--danger);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Main Layout */
+        .main-container {
+            display: grid;
+            grid-template-columns: 400px 1fr 380px;
+            gap: 0;
+            min-height: calc(100vh - 89px);
+        }
+
+        /* Sidebar - Config */
+        .sidebar {
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .section-title {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border-color);
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            transition: all 0.2s;
+        }
+
+        .card:hover {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px 14px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+            color: var(--bg-primary);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px var(--accent-glow);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-card);
+            border-color: var(--text-muted);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        /* Toggle Switch */
+        .toggle-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .toggle-group:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .toggle-label {
+            font-size: 13px;
+            color: var(--text-primary);
+        }
+
+        .toggle {
+            position: relative;
+            width: 44px;
+            height: 24px;
+        }
+
+        .toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            transition: all 0.3s;
+        }
+
+        .toggle-slider::before {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            left: 2px;
+            bottom: 2px;
+            background: var(--text-muted);
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+
+        .toggle input:checked + .toggle-slider {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+        }
+
+        .toggle input:checked + .toggle-slider::before {
+            transform: translateX(20px);
+            background: var(--bg-primary);
+        }
+
+        /* Center - Email Log */
+        .main-content {
+            padding: 24px;
+            overflow-y: auto;
+            background: var(--bg-primary);
+        }
+
+        .email-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .email-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .email-item:hover {
+            border-color: var(--accent-primary);
+            background: var(--bg-tertiary);
+        }
+
+        .email-item.selected {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .email-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .email-from {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .email-time {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .email-subject {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .email-preview {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .email-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 10px;
+        }
+
+        .email-status.printed {
+            background: rgba(0, 255, 136, 0.1);
+            color: var(--success);
+        }
+
+        .email-status.pending {
+            background: rgba(255, 170, 0, 0.1);
+            color: var(--warning);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-state-text {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* Right Panel - Printer Preview */
+        .printer-panel {
+            background: var(--bg-secondary);
+            border-left: 1px solid var(--border-color);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .printer-preview {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 20px;
+        }
+
+        .thermal-printer {
+            width: 100%;
+            max-width: 300px;
+            background: #2a2a35;
+            border-radius: 16px 16px 8px 8px;
+            padding: 20px 20px 8px;
+            box-shadow: 
+                0 20px 40px rgba(0, 0, 0, 0.4),
+                inset 0 2px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .printer-slot {
+            background: #1a1a22;
+            height: 12px;
+            border-radius: 4px;
+            margin-bottom: 16px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .receipt-paper {
+            background: var(--printer-paper);
+            color: var(--printer-text);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            line-height: 1.5;
+            padding: 16px 12px;
+            min-height: 300px;
+            max-height: 400px;
+            overflow-y: auto;
+            border-radius: 2px;
+            box-shadow: 
+                0 4px 8px var(--printer-shadow),
+                0 0 0 1px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .receipt-paper::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 8px;
+            background: repeating-linear-gradient(
+                90deg,
+                transparent,
+                transparent 4px,
+                rgba(0, 0, 0, 0.03) 4px,
+                rgba(0, 0, 0, 0.03) 8px
+            );
+        }
+
+        .receipt-header {
+            text-align: center;
+            font-weight: 700;
+            font-size: 13px;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .receipt-divider {
+            border: none;
+            border-top: 1px dashed var(--printer-text);
+            margin: 8px 0;
+            opacity: 0.3;
+        }
+
+        .receipt-divider.thick {
+            border-top-style: solid;
+            opacity: 0.5;
+        }
+
+        .receipt-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2px;
+        }
+
+        .receipt-label {
+            font-weight: 600;
+            opacity: 0.7;
+        }
+
+        .receipt-body {
+            margin-top: 8px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .receipt-footer {
+            text-align: center;
+            font-size: 10px;
+            opacity: 0.5;
+            margin-top: 12px;
+        }
+
+        .printer-lights {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .printer-light {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #333;
+        }
+
+        .printer-light.power {
+            background: var(--success);
+            box-shadow: 0 0 8px var(--success);
+        }
+
+        .printer-light.active {
+            background: var(--warning);
+            animation: blink 0.5s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Console Log */
+        .console-section {
+            margin-top: 20px;
+        }
+
+        .console {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .console-line {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 4px;
+            opacity: 0.8;
+        }
+
+        .console-time {
+            color: var(--text-muted);
+        }
+
+        .console-msg {
+            color: var(--text-secondary);
+        }
+
+        .console-msg.success {
+            color: var(--success);
+        }
+
+        .console-msg.error {
+            color: var(--danger);
+        }
+
+        .console-msg.info {
+            color: var(--accent-primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar, .printer-panel {
+                border: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* Loading spinner */
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid transparent;
+            border-top-color: currentColor;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Notification Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            padding: 16px 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            border-color: var(--success);
+        }
+
+        .toast.error {
+            border-color: var(--danger);
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+    <div class="bg-glow"></div>
+
+    <header>
+        <div class="logo">
+            <div class="logo-icon">📧</div>
+            <div class="logo-text">Sunmi Email<span>Printer</span></div>
+        </div>
+        <div class="status-badge">
+            <div class="status-dot" id="statusDot"></div>
+            <span id="statusText">Disconnected</span>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- Left Sidebar - Configuration -->
+        <aside class="sidebar">
+            <div class="section-title">Gmail Configuration</div>
+            <div class="card">
+                <div class="form-group">
+                    <label>Gmail Address</label>
+                    <input type="email" id="emailInput" placeholder="your.email@gmail.com">
+                </div>
+                <div class="form-group">
+                    <label>App Password (16 characters)</label>
+                    <input type="password" id="passwordInput" placeholder="xxxx xxxx xxxx xxxx">
+                </div>
+                <div class="form-group">
+                    <div class="btn-group">
+                        <button class="btn btn-secondary" id="testBtn">Test</button>
+                        <button class="btn btn-primary" id="connectBtn">Connect</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title">Print Options</div>
+            <div class="card">
+                <div class="toggle-group">
+                    <span class="toggle-label">Print Subject</span>
+                    <label class="toggle">
+                        <input type="checkbox" id="printSubject" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-group">
+                    <span class="toggle-label">Print Sender</span>
+                    <label class="toggle">
+                        <input type="checkbox" id="printSender" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-group">
+                    <span class="toggle-label">Print Date/Time</span>
+                    <label class="toggle">
+                        <input type="checkbox" id="printDate" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-group">
+                    <span class="toggle-label">Print Body</span>
+                    <label class="toggle">
+                        <input type="checkbox" id="printBody" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="section-title">Filters (Optional)</div>
+            <div class="card">
+                <div class="form-group">
+                    <label>Only from senders containing</label>
+                    <input type="text" id="filterSender" placeholder="e.g. @company.com">
+                </div>
+                <div class="form-group">
+                    <label>Only subjects containing</label>
+                    <input type="text" id="filterSubject" placeholder="e.g. ORDER">
+                </div>
+            </div>
+
+            <div class="section-title">Simulate</div>
+            <div class="card">
+                <button class="btn btn-secondary" id="simulateBtn" style="margin-bottom: 8px;">
+                    📩 Simulate New Email
+                </button>
+                <button class="btn btn-secondary" id="testPrintBtn">
+                    🖨️ Test Print
+                </button>
+            </div>
+        </aside>
+
+        <!-- Center - Email Log -->
+        <main class="main-content">
+            <div class="section-title">Incoming Emails</div>
+            <div class="email-list" id="emailList">
+                <div class="empty-state">
+                    <div class="empty-state-icon">📭</div>
+                    <div class="empty-state-text">
+                        No emails yet.<br>
+                        Connect to Gmail or simulate an email to test.
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Right Panel - Printer Preview -->
+        <aside class="printer-panel">
+            <div class="section-title">Printer Preview</div>
+            <div class="printer-preview">
+                <div class="thermal-printer">
+                    <div class="printer-slot"></div>
+                    <div class="receipt-paper" id="receiptPaper">
+                        <div class="receipt-header">*** READY ***</div>
+                        <hr class="receipt-divider thick">
+                        <div style="text-align: center; opacity: 0.5; padding: 40px 0;">
+                            Waiting for email...
+                        </div>
+                    </div>
+                    <div class="printer-lights">
+                        <div class="printer-light power"></div>
+                        <div class="printer-light" id="activityLight"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="console-section">
+                <div class="section-title">Console</div>
+                <div class="console" id="console"></div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="toast" id="toast">
+        <span id="toastIcon">✓</span>
+        <span id="toastMessage">Success!</span>
+    </div>
+
+    <script>
+        // State
+        let isConnected = false;
+        let emails = [];
+        let selectedEmail = null;
+        let emailCounter = 0;
+
+        // Sample email data for simulation
+        const sampleEmails = [
+            {
+                from: "Amazon Orders",
+                fromEmail: "ship-confirm@amazon.com",
+                subject: "Your order has shipped!",
+                body: "Great news! Your package is on the way. Track your delivery at amazon.com/orders. Expected delivery: Tomorrow by 9 PM."
+            },
+            {
+                from: "John Smith",
+                fromEmail: "john.smith@company.com",
+                subject: "Meeting Tomorrow at 3 PM",
+                body: "Hi,\n\nJust a reminder about our meeting tomorrow at 3 PM in Conference Room B. Please bring the quarterly reports.\n\nBest,\nJohn"
+            },
+            {
+                from: "GitHub",
+                fromEmail: "noreply@github.com",
+                subject: "[sunmi-printer] New pull request #42",
+                body: "A new pull request was opened by @developer:\n\nAdd support for QR code printing\n\nThis PR adds QR code generation using the ZXing library..."
+            },
+            {
+                from: "Stripe",
+                fromEmail: "receipts@stripe.com",
+                subject: "Receipt for your payment to CloudService",
+                body: "Amount paid: $29.99\nDate: Today\nDescription: Monthly subscription\n\nThank you for your business!"
+            },
+            {
+                from: "Sarah Johnson",
+                fromEmail: "sarah@startup.io",
+                subject: "Quick question about the API",
+                body: "Hey!\n\nI was looking at your API docs and had a quick question about rate limiting. What's the max requests per minute for the free tier?\n\nThanks!"
+            }
+        ];
+
+        // DOM Elements
+        const statusDot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+        const emailList = document.getElementById('emailList');
+        const receiptPaper = document.getElementById('receiptPaper');
+        const consoleEl = document.getElementById('console');
+        const activityLight = document.getElementById('activityLight');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+        const toastIcon = document.getElementById('toastIcon');
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            log('System initialized', 'info');
+            log('Waiting for connection...', 'info');
+
+            // Event listeners
+            document.getElementById('connectBtn').addEventListener('click', toggleConnection);
+            document.getElementById('testBtn').addEventListener('click', testConnection);
+            document.getElementById('simulateBtn').addEventListener('click', simulateEmail);
+            document.getElementById('testPrintBtn').addEventListener('click', testPrint);
+        });
+
+        function log(message, type = '') {
+            const time = new Date().toLocaleTimeString('en-US', { hour12: false });
+            const line = document.createElement('div');
+            line.className = 'console-line';
+            line.innerHTML = `
+                <span class="console-time">${time}</span>
+                <span class="console-msg ${type}">${message}</span>
+            `;
+            consoleEl.appendChild(line);
+            consoleEl.scrollTop = consoleEl.scrollHeight;
+        }
+
+        function showToast(message, type = 'success') {
+            toastMessage.textContent = message;
+            toastIcon.textContent = type === 'success' ? '✓' : '✗';
+            toast.className = `toast show ${type}`;
+            setTimeout(() => toast.className = 'toast', 3000);
+        }
+
+        function toggleConnection() {
+            const btn = document.getElementById('connectBtn');
+            const email = document.getElementById('emailInput').value;
+            const password = document.getElementById('passwordInput').value;
+
+            if (!isConnected) {
+                if (!email || !password) {
+                    showToast('Please enter email and password', 'error');
+                    log('Connection failed: missing credentials', 'error');
+                    return;
+                }
+
+                btn.innerHTML = '<div class="spinner"></div> Connecting...';
+                btn.disabled = true;
+
+                // Simulate connection delay
+                setTimeout(() => {
+                    isConnected = true;
+                    statusDot.className = 'status-dot connected';
+                    statusText.textContent = 'Monitoring';
+                    btn.textContent = 'Disconnect';
+                    btn.disabled = false;
+                    btn.className = 'btn btn-danger';
+                    log(`Connected to ${email}`, 'success');
+                    log('IMAP IDLE mode active - watching for new emails', 'success');
+                    showToast('Connected to Gmail!');
+                }, 1500);
+            } else {
+                isConnected = false;
+                statusDot.className = 'status-dot';
+                statusText.textContent = 'Disconnected';
+                btn.textContent = 'Connect';
+                btn.className = 'btn btn-primary';
+                log('Disconnected from server', 'info');
+                showToast('Disconnected');
+            }
+        }
+
+        function testConnection() {
+            const email = document.getElementById('emailInput').value;
+            const password = document.getElementById('passwordInput').value;
+
+            if (!email || !password) {
+                showToast('Please enter email and password', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('testBtn');
+            btn.innerHTML = '<div class="spinner"></div>';
+            btn.disabled = true;
+
+            log(`Testing connection to ${email}...`, 'info');
+
+            setTimeout(() => {
+                btn.textContent = 'Test';
+                btn.disabled = false;
+                
+                // Simulate success (in real app, this would actually test)
+                log('Connection test successful!', 'success');
+                showToast('Connection test passed!');
+            }, 2000);
+        }
+
+        function simulateEmail() {
+            const sample = sampleEmails[Math.floor(Math.random() * sampleEmails.length)];
+            const email = {
+                id: ++emailCounter,
+                from: sample.from,
+                fromEmail: sample.fromEmail,
+                subject: sample.subject,
+                body: sample.body,
+                time: new Date(),
+                printed: false
+            };
+
+            // Check filters
+            const senderFilter = document.getElementById('filterSender').value.toLowerCase();
+            const subjectFilter = document.getElementById('filterSubject').value.toLowerCase();
+
+            let filtered = false;
+            if (senderFilter && !email.fromEmail.toLowerCase().includes(senderFilter)) {
+                filtered = true;
+            }
+            if (subjectFilter && !email.subject.toLowerCase().includes(subjectFilter)) {
+                filtered = true;
+            }
+
+            if (filtered) {
+                log(`Email filtered out: "${email.subject}"`, 'info');
+                showToast('Email filtered (not printed)', 'info');
+                return;
+            }
+
+            emails.unshift(email);
+            renderEmails();
+            
+            log(`New email received: "${email.subject}"`, 'info');
+            
+            // Auto-print
+            setTimeout(() => {
+                printEmail(email);
+            }, 500);
+        }
+
+        function renderEmails() {
+            if (emails.length === 0) {
+                emailList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <div class="empty-state-text">
+                            No emails yet.<br>
+                            Connect to Gmail or simulate an email to test.
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            emailList.innerHTML = emails.map(email => `
+                <div class="email-item ${selectedEmail?.id === email.id ? 'selected' : ''}" 
+                     onclick="selectEmail(${email.id})">
+                    <div class="email-header">
+                        <div class="email-from">${email.from}</div>
+                        <div class="email-time">${formatTime(email.time)}</div>
+                    </div>
+                    <div class="email-subject">${email.subject}</div>
+                    <div class="email-preview">${email.body}</div>
+                    <div class="email-status ${email.printed ? 'printed' : 'pending'}">
+                        ${email.printed ? '✓ Printed' : '⏳ Pending'}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectEmail(id) {
+            selectedEmail = emails.find(e => e.id === id);
+            renderEmails();
+            renderReceipt(selectedEmail);
+        }
+
+        function formatTime(date) {
+            return date.toLocaleTimeString('en-US', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                hour12: true 
+            });
+        }
+
+        function printEmail(email) {
+            // Activate printer light
+            activityLight.className = 'printer-light active';
+            
+            log(`Printing: "${email.subject}"`, 'info');
+            
+            // Render receipt
+            renderReceipt(email);
+            
+            // Simulate print delay
+            setTimeout(() => {
+                email.printed = true;
+                activityLight.className = 'printer-light';
+                renderEmails();
+                log(`Print complete: "${email.subject}"`, 'success');
+                showToast('Email printed!');
+            }, 1500);
+        }
+
+        function renderReceipt(email) {
+            if (!email) {
+                receiptPaper.innerHTML = `
+                    <div class="receipt-header">*** READY ***</div>
+                    <hr class="receipt-divider thick">
+                    <div style="text-align: center; opacity: 0.5; padding: 40px 0;">
+                        Waiting for email...
+                    </div>
+                `;
+                return;
+            }
+
+            const printSubject = document.getElementById('printSubject').checked;
+            const printSender = document.getElementById('printSender').checked;
+            const printDate = document.getElementById('printDate').checked;
+            const printBody = document.getElementById('printBody').checked;
+
+            let html = `
+                <div class="receipt-header">*** NEW EMAIL ***</div>
+                <hr class="receipt-divider thick">
+            `;
+
+            if (printDate) {
+                html += `
+                    <div class="receipt-row">
+                        <span class="receipt-label">Date:</span>
+                        <span>${email.time.toLocaleDateString()}</span>
+                    </div>
+                    <div class="receipt-row">
+                        <span class="receipt-label">Time:</span>
+                        <span>${email.time.toLocaleTimeString()}</span>
+                    </div>
+                `;
+            }
+
+            if (printSender) {
+                html += `
+                    <div class="receipt-row">
+                        <span class="receipt-label">From:</span>
+                    </div>
+                    <div style="word-break: break-all; font-size: 10px;">${email.fromEmail}</div>
+                `;
+            }
+
+            if (printSubject) {
+                html += `
+                    <hr class="receipt-divider">
+                    <div class="receipt-row">
+                        <span class="receipt-label">Subject:</span>
+                    </div>
+                    <div>${email.subject}</div>
+                `;
+            }
+
+            if (printBody) {
+                html += `
+                    <hr class="receipt-divider">
+                    <div class="receipt-body">${email.body}</div>
+                `;
+            }
+
+            html += `
+                <hr class="receipt-divider thick">
+                <div class="receipt-footer">
+                    ================================<br>
+                    Sunmi Email Printer v1.0
+                </div>
+            `;
+
+            receiptPaper.innerHTML = html;
+        }
+
+        function testPrint() {
+            activityLight.className = 'printer-light active';
+            log('Printing test page...', 'info');
+
+            receiptPaper.innerHTML = `
+                <div class="receipt-header">=== TEST PRINT ===</div>
+                <hr class="receipt-divider thick">
+                <div style="text-align: center; padding: 20px 0;">
+                    <div style="font-size: 14px; margin-bottom: 10px;">✓ Printer Working</div>
+                    <div style="font-size: 10px; opacity: 0.7;">
+                        Sunmi Email Printer<br>
+                        Web Test Interface<br>
+                        ${new Date().toLocaleString()}
+                    </div>
+                </div>
+                <hr class="receipt-divider">
+                <div style="text-align: center; font-size: 10px;">
+                    ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>
+                    0123456789<br>
+                    !@#$%^&*()_+-=[]{}
+                </div>
+                <hr class="receipt-divider thick">
+                <div class="receipt-footer">*** END TEST ***</div>
+            `;
+
+            setTimeout(() => {
+                activityLight.className = 'printer-light';
+                log('Test print complete', 'success');
+                showToast('Test print successful!');
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
