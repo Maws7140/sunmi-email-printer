@@ -2,7 +2,7 @@
 
 An Android application for Sunmi V2 Pro (and compatible POS devices) that automatically monitors a Gmail inbox and prints incoming emails on the built-in thermal printer.
 
-![Screenshot](screenshots/app-preview.png)
+![Screenshot](ss.png)
 
 ## Features
 
